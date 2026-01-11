@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Registration</title>
+  <script>
+    async function saveWorker() {
+      const name = document.getElementById("name").value;
+      const role = document.getElementById("role").value;
+
+      const response = await fetch("http://localhost:8080/api/workers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, role })
+      });
+
+      const data = await response.json();
+      alert("Worker saved: " + data.name + " (" + data.role + ")");
+      loadWorkers();
+    }
+
+    async function loadWorkers() {
+      const response = await fetch("http://localhost:8080/api/workers");
+      const workers = await response.json();
+      const list = document.getElementById("workerList");
+      list.innerHTML = "";
+      workers.forEach(w => {
+        const li = document.createElement("li");
+        li.textContent = w.name + " - " + w.role;
+        list.appendChild(li);
+      });
+    }
+
+    window.onload = loadWorkers;
+  </script>
+</head>
+<body>
+  <h1>Worker Registration</h1>
+  <input type="text" id="name" placeholder="Enter Name" />
+  <input type="text" id="role" placeholder="Enter Role" />
+  <button onclick="saveWorker()">Save Worker</button>
+
+  <h2>Workers List</h2>
+  <ul id="workerList"></ul>
+</body>
+</html>
